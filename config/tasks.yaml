@@ -1,0 +1,36 @@
+# Task pipeline reference (actual tasks built dynamically in crew.py)
+pipeline:
+  - step: 1
+    name: intake_classification
+    agent: intake_agent
+    output: dispute_id, category, priority, customer_risk_flags, reasoning
+
+  - step: 2
+    name: evidence_analysis
+    agent: evidence_agent
+    depends_on: [intake_classification]
+    output: evidence_quality_score, supporting_evidence, contradicting_evidence, fraud_indicators
+
+  - step: 3
+    name: policy_compliance
+    agent: policy_agent
+    depends_on: [intake_classification, evidence_analysis]
+    output: policy_flags, recommendation, sla_hours, policy_refs, risk_score
+
+  - step: 4
+    name: final_decision
+    agent: decision_agent
+    depends_on: [intake_classification, evidence_analysis, policy_compliance]
+    output: decision, confidence, risk_score, refund_amount, rationale, customer_summary
+
+  - step: 5
+    name: hitl_gate
+    type: conditional
+    condition: "risk_score >= HITL_RISK_THRESHOLD or decision == ESCALATE"
+    action: pause_for_human_review
+
+  - step: 6
+    name: action_execution
+    agent: action_agent
+    depends_on: [final_decision, hitl_gate]
+    output: actions_taken, notification_sent, confirmation_ids

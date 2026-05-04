@@ -1,0 +1,27 @@
+# Reference config — values here document the agent roles.
+# Actual agents are instantiated in agents/definitions.py.
+
+intake_agent:
+  role: Dispute Intake Specialist
+  goal: Receive, validate, classify disputes and enrich with transaction/customer data
+  tools: [lookup_transaction, get_customer_history]
+
+evidence_agent:
+  role: Evidence Analyst
+  goal: Analyze evidence quality, identify fraud indicators, score evidence (0-1)
+  tools: [lookup_transaction, get_customer_history]
+
+policy_agent:
+  role: Policy Compliance Officer
+  goal: Check dispute against policies, assign SLA, identify mandatory escalations
+  tools: [check_policy, get_customer_history]
+
+decision_agent:
+  role: Dispute Resolution Decision Maker
+  goal: Synthesize all findings into APPROVE/DENY/PARTIAL/ESCALATE with rationale
+  tools: [check_policy]
+
+action_agent:
+  role: Action Execution Specialist
+  goal: Execute decision (refund/deny/escalate) and notify customer
+  tools: [execute_refund, escalate_dispute, send_customer_notification, deny_dispute]
